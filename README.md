@@ -19,11 +19,33 @@ Five reusable game engines share one editor, storage format, and rule system:
 | **Poll** | Everyone votes once. The host can reveal live or hidden results, close the poll, and advance. No scores unless "Points per vote" is enabled. |
 | **Reveal** | A flexible hidden/revealed card (would-you-rather, dares, discussion prompts) with an optional timer and manual scoring. |
 
-Every engine comes with a playable starter deck (six starter games in total). You can
-create new games from defaults, edit every setting and card, duplicate starter decks
-into your own variants, reorder/duplicate cards, export games as JSON, and import them
-again. Everything is stored in `localStorage` under the versioned key
-`decknight.library.v1`; there is no database or server.
+### Built-in starter decks (14)
+
+Five Taboo decks:
+
+- **Taboo Classics** (14 cards)
+- **Office Taboo** (24 cards)
+- **Food & Drink Taboo** (24 cards)
+- **Movie & TV Taboo** (24 cards)
+- **Family Taboo** (24 cards)
+
+And decks for the other engines:
+
+- **Timer Prompt:** 5 Second Frenzy, Movie Night Sprint
+- **Quiz:** Trivia Warm-Up, Science Snap Quiz, Movie & Music Quiz
+- **Poll:** Hot Takes, This or That
+- **Reveal:** Would You Rather, Icebreaker Questions
+
+On first visit all 14 starter decks are loaded into **My Games**. If you already had
+a library from the earlier six-deck version, the eight new starter decks are added
+once on the next load without duplicating anything you already have; a toast lets
+you know. **＋ Add missing starters** restores any starter deck you deleted (matched
+by engine + name, so your own copies are never overwritten).
+
+You can create new games from defaults, edit every setting and card, duplicate
+starter decks into your own variants, reorder/duplicate cards, export games as JSON,
+and import them again. Everything is stored in `localStorage` under the versioned
+key `decknight.library.v1`; there is no database or server.
 
 ## Local usage
 
@@ -37,7 +59,7 @@ python3 -m http.server 8000
 (Opening `index.html` directly from the filesystem will not work because browsers
 block ES modules on `file://`.)
 
-1. Open **My Games**. The six starter games are loaded on first visit.
+1. Open **My Games**. The 14 starter decks are loaded on first visit.
 2. Tap **Play locally** on any valid game. Pick player names (except Taboo, which
    uses Team A / Team B), then **Start game**.
 3. Pass the phone around and use the large controls. **Restart** and **Exit** ask
@@ -156,16 +178,16 @@ All runtime files load directly from GitHub Pages: `index.html`, `styles.css`,
 scoring, timer, and state-transition logic and has no browser dependencies.
 
 ```bash
-npm test            # node --test tests/*.test.mjs (42 tests, no dependencies)
+npm test            # node --test tests/*.test.mjs (47 tests, no dependencies)
 npm run check       # node --check on every JavaScript file
 # or without npm:
 node --test tests/*.test.mjs
 ```
 
-Tests cover all five engines, card/settings/import validation, Markdown fence
-stripping, backup merge/replace ID handling, deck exhaustion and reshuffle, timer
-expiry transitions, guest action handling, duplicate-action prevention, public-state
-secrecy, and storage recovery behavior. Online host/guest logic was additionally
+Tests cover all five engines, the 14 starter decks, card/settings/import validation,
+Markdown fence stripping, backup merge/replace ID handling, starter-pack migration,
+deck exhaustion and reshuffle, timer expiry transitions, guest action handling,
+duplicate-action prevention, public-state secrecy, and storage recovery behavior. Online host/guest logic was additionally
 exercised against an in-memory Playroom stub; **live Playroom rooms still need a
 manual two-phone test** (create a room on one phone, join via link/code on another,
 and confirm guest actions, Taboo clue-giver card privacy, and disconnect handling).

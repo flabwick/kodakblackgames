@@ -10,7 +10,6 @@ import {
   buildImportTemplate,
   createBackup,
   createSession,
-  createStarterLibrary,
   currentCard,
   duplicateGame,
   getDefaultSettings,
@@ -18,6 +17,7 @@ import {
   makeBlankCard,
   makeId,
   mergeImportedGames,
+  missingStarterGames,
   parseBackupImport,
   parseGameImport,
   publicView,
@@ -664,7 +664,7 @@ function renderHome() {
         class: 'btn btn-small btn-ghost',
         onClick: addStarterPack,
       },
-      '＋ Add starter pack',
+      '＋ Add missing starters',
     ),
   );
   wrap.appendChild(sectionHead);
@@ -682,7 +682,7 @@ function renderHome() {
         'div',
         { class: 'panel empty-state' },
         el('h3', {}, 'No games yet'),
-        el('p', { class: 'muted' }, 'Create a new game, import JSON, or add the built-in starter pack to start playing.'),
+        el('p', { class: 'muted' }, 'Create a new game, import JSON, or add the built-in starter decks to start playing.'),
       ),
     );
   } else {
@@ -845,11 +845,16 @@ function renderGameCard(game) {
 }
 
 function addStarterPack() {
-  const fresh = createStarterLibrary();
+  flushLibrarySave();
+  const fresh = missingStarterGames(appState.library);
+  if (fresh.length === 0) {
+    toast('All starter decks are already in My Games');
+    return;
+  }
   appState.library = [...appState.library, ...fresh];
   persistLibrary();
   render();
-  toast(`Added ${fresh.length} starter games`);
+  toast(`Added ${fresh.length} starter ${fresh.length === 1 ? 'deck' : 'decks'}`);
 }
 
 function duplicateGameAndEdit(gameId) {
@@ -3953,6 +3958,9 @@ function boot() {
 
   buildShell();
   render();
+  if (loaded.addedStarters > 0) {
+    toast(`Added ${loaded.addedStarters} new starter ${loaded.addedStarters === 1 ? 'deck' : 'decks'} — check My Games`);
+  }
 
   window.addEventListener('hashchange', () => {
     if (appState.online && appState.online.active) return;

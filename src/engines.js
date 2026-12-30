@@ -736,6 +736,8 @@ export function buildImportTemplate(engineId) {
 // Starter games (built-in, validated on load, duplicate to edit)
 // ---------------------------------------------------------------------------
 
+export const STARTER_PACK_VERSION = 2;
+
 export const STARTERS = [
   {
     name: '5 Second Frenzy',
@@ -915,25 +917,408 @@ export const STARTERS = [
       },
     ],
   },
+  {
+    name: 'Office Taboo',
+    engine: 'TABOO',
+    pack: 2,
+    description: 'Workplace words, meetings, and coffee-machine chaos. Great for team nights and icebreakers.',
+    settings: {
+      seconds: 60,
+      pointsCorrect: 1,
+      pointsPenaltySkip: 1,
+      instructions:
+        'Clue giver describes the target word without saying it or any forbidden word. Correct and Skip draw the next card; the timer keeps running until the turn ends.',
+    },
+    cards: [
+      { target: 'Meeting', taboo: ['agenda', 'calendar', 'Zoom', 'discuss'] },
+      { target: 'Deadline', taboo: ['due', 'late', 'submit', 'clock'] },
+      { target: 'Coffee', taboo: ['caffeine', 'mug', 'morning', 'brew'] },
+      { target: 'Email', taboo: ['inbox', 'send', 'reply', 'attachment'] },
+      { target: 'Printer', taboo: ['paper', 'jam', 'ink', 'office'] },
+      { target: 'Manager', taboo: ['boss', 'team', 'lead', 'meetings'] },
+      { target: 'Promotion', taboo: ['raise', 'title', 'boss', 'upgrade'] },
+      { target: 'Resignation', taboo: ['quit', 'letter', 'leave', 'notice'] },
+      { target: 'Lunch break', taboo: ['noon', 'food', 'sandwich', 'hour'] },
+      { target: 'Paycheck', taboo: ['salary', 'money', 'payday', 'bank'] },
+      { target: 'Interview', taboo: ['resume', 'hire', 'questions', 'candidate'] },
+      { target: 'Spreadsheet', taboo: ['Excel', 'rows', 'columns', 'formulas'] },
+      { target: 'Presentation', taboo: ['slides', 'PowerPoint', 'screen', 'talk'] },
+      { target: 'Conference call', taboo: ['phone', 'mute', 'dial', 'remote'] },
+      { target: 'Vacation', taboo: ['holiday', 'beach', 'days off', 'travel'] },
+      { target: 'Keyboard', taboo: ['keys', 'type', 'spacebar', 'laptop'] },
+      { target: 'Elevator', taboo: ['floor', 'up', 'down', 'button'] },
+      { target: 'Badge', taboo: ['ID', 'lanyard', 'access', 'photo'] },
+      { target: 'Whiteboard', taboo: ['marker', 'erase', 'write', 'dry'] },
+      { target: 'Overtime', taboo: ['extra', 'hours', 'late', 'pay'] },
+      { target: 'Intern', taboo: ['student', 'learn', 'summer', 'coffee'] },
+      { target: 'Memo', taboo: ['note', 'office', 'announce', 'read'] },
+      { target: 'Cubicle', taboo: ['desk', 'walls', 'office', 'partition'] },
+      { target: 'Happy hour', taboo: ['drinks', 'bar', 'cheers', 'after work'] },
+    ],
+  },
+  {
+    name: 'Food & Drink Taboo',
+    engine: 'TABOO',
+    pack: 2,
+    description: 'Delicious words from breakfast to barbecue. Warning: may cause snacking.',
+    settings: {
+      seconds: 60,
+      pointsCorrect: 1,
+      pointsPenaltySkip: 1,
+      instructions:
+        'Clue giver describes the target word without saying it or any forbidden word. Correct and Skip draw the next card; the timer keeps running until the turn ends.',
+    },
+    cards: [
+      { target: 'Pizza', taboo: ['slice', 'cheese', 'Italy', 'pepperoni'] },
+      { target: 'Hamburger', taboo: ['bun', 'beef', 'patty', 'fries'] },
+      { target: 'Sushi', taboo: ['rice', 'fish', 'roll', 'Japan'] },
+      { target: 'Ice cream', taboo: ['cold', 'cone', 'scoop', 'dessert'] },
+      { target: 'Pancakes', taboo: ['syrup', 'breakfast', 'stack', 'flip'] },
+      { target: 'Tacos', taboo: ['shell', 'Mexico', 'salsa', 'filling'] },
+      { target: 'Popcorn', taboo: ['movie', 'kernels', 'butter', 'salty'] },
+      { target: 'Chocolate', taboo: ['sweet', 'cocoa', 'candy', 'bar'] },
+      { target: 'Espresso', taboo: ['coffee', 'shot', 'strong', 'Italy'] },
+      { target: 'Sandwich', taboo: ['bread', 'filling', 'lunch', 'slices'] },
+      { target: 'Spaghetti', taboo: ['pasta', 'sauce', 'noodles', 'Italy'] },
+      { target: 'Birthday cake', taboo: ['candles', 'frosting', 'celebrate', 'sweet'] },
+      { target: 'French fries', taboo: ['potato', 'salty', 'ketchup', 'crispy'] },
+      { target: 'Doughnut', taboo: ['hole', 'glaze', 'round', 'sweet'] },
+      { target: 'Salad', taboo: ['lettuce', 'greens', 'healthy', 'bowl'] },
+      { target: 'Soup', taboo: ['bowl', 'spoon', 'warm', 'broth'] },
+      { target: 'Omelette', taboo: ['eggs', 'breakfast', 'fold', 'cheese'] },
+      { target: 'Lemonade', taboo: ['sour', 'lemon', 'drink', 'sugar'] },
+      { target: 'Barbecue', taboo: ['grill', 'smoke', 'meat', 'sauce'] },
+      { target: 'Smoothie', taboo: ['fruit', 'blender', 'straw', 'drink'] },
+      { target: 'Cheese', taboo: ['dairy', 'milk', 'cheddar', 'yellow'] },
+      { target: 'Avocado', taboo: ['green', 'toast', 'pit', 'fruit'] },
+      { target: 'Hot dog', taboo: ['bun', 'sausage', 'mustard', 'ballpark'] },
+      { target: 'Tea', taboo: ['kettle', 'leaves', 'bag', 'boil'] },
+    ],
+  },
+  {
+    name: 'Movie & TV Taboo',
+    engine: 'TABOO',
+    pack: 2,
+    description: 'Big-screen words, streaming shows, and cinema snacks. Perfect for film buffs and casual viewers.',
+    settings: {
+      seconds: 60,
+      pointsCorrect: 1,
+      pointsPenaltySkip: 1,
+      instructions:
+        'Clue giver describes the target word without saying it or any forbidden word. Correct and Skip draw the next card; the timer keeps running until the turn ends.',
+    },
+    cards: [
+      { target: 'Cinema', taboo: ['movie', 'popcorn', 'screen', 'tickets'] },
+      { target: 'Superhero', taboo: ['cape', 'powers', 'save', 'comic'] },
+      { target: 'Horror movie', taboo: ['scary', 'scream', 'monster', 'afraid'] },
+      { target: 'Rom-com', taboo: ['love', 'funny', 'couple', 'date'] },
+      { target: 'Villain', taboo: ['bad', 'evil', 'hero', 'plan'] },
+      { target: 'Netflix', taboo: ['streaming', 'binge', 'series', 'watch'] },
+      { target: 'Oscar', taboo: ['award', 'statue', 'best', 'Hollywood'] },
+      { target: 'Trailer', taboo: ['preview', 'coming soon', 'clips', 'teaser'] },
+      { target: 'Sequel', taboo: ['part two', 'continue', 'next', 'franchise'] },
+      { target: 'Cartoon', taboo: ['animated', 'kids', 'draw', 'characters'] },
+      { target: 'Sitcom', taboo: ['laughs', 'episode', 'funny', 'cast'] },
+      { target: 'Plot twist', taboo: ['surprise', 'ending', 'unexpected', 'story'] },
+      { target: 'Documentary', taboo: ['real', 'facts', 'true', 'narrator'] },
+      { target: 'Film director', taboo: ['camera', 'action', 'cut', 'movie'] },
+      { target: 'Casting', taboo: ['actors', 'audition', 'role', 'choose'] },
+      { target: 'Spy movie', taboo: ['secret', 'agent', 'mission', 'disguise'] },
+      { target: 'Space movie', taboo: ['stars', 'planet', 'aliens', 'spaceship'] },
+      { target: 'Musical', taboo: ['songs', 'dance', 'sing', 'stage'] },
+      { target: 'Western', taboo: ['cowboy', 'horse', 'sheriff', 'saloon'] },
+      { target: 'Reality show', taboo: ['contestants', 'drama', 'vote', 'cameras'] },
+      { target: 'Subtitles', taboo: ['words', 'translation', 'screen', 'bottom'] },
+      { target: 'Soundtrack', taboo: ['music', 'songs', 'score', 'film'] },
+      { target: 'Movie star', taboo: ['famous', 'actor', 'red carpet', 'Hollywood'] },
+      { target: 'Time travel movie', taboo: ['past', 'future', 'machine', 'paradox'] },
+    ],
+  },
+  {
+    name: 'Family Taboo',
+    engine: 'TABOO',
+    pack: 2,
+    description: 'All-ages words from playgrounds, pets, and birthday parties. Made for family game night.',
+    settings: {
+      seconds: 60,
+      pointsCorrect: 1,
+      pointsPenaltySkip: 1,
+      instructions:
+        'Clue giver describes the target word without saying it or any forbidden word. Correct and Skip draw the next card; the timer keeps running until the turn ends.',
+    },
+    cards: [
+      { target: 'Playground', taboo: ['slide', 'swing', 'kids', 'park'] },
+      { target: 'Birthday party', taboo: ['cake', 'gifts', 'candles', 'balloons'] },
+      { target: 'Snowman', taboo: ['snow', 'carrot', 'scarf', 'winter'] },
+      { target: 'Toothbrush', taboo: ['teeth', 'paste', 'mouth', 'bathroom'] },
+      { target: 'Bicycle', taboo: ['pedals', 'wheels', 'ride', 'helmet'] },
+      { target: 'Bathtub', taboo: ['bubbles', 'soap', 'water', 'clean'] },
+      { target: 'Puppy', taboo: ['dog', 'bark', 'tail', 'pet'] },
+      { target: 'Rainbow', taboo: ['colors', 'rain', 'sky', 'arc'] },
+      { target: 'School bus', taboo: ['yellow', 'kids', 'driver', 'wheels'] },
+      { target: 'Picnic', taboo: ['basket', 'blanket', 'park', 'sandwiches'] },
+      { target: 'Balloon', taboo: ['air', 'pop', 'float', 'party'] },
+      { target: 'Ice cream truck', taboo: ['music', 'summer', 'treats', 'wheels'] },
+      { target: 'Pillow fight', taboo: ['bed', 'feathers', 'soft', 'hit'] },
+      { target: 'Board game', taboo: ['dice', 'pieces', 'rules', 'turn'] },
+      { target: 'Roller coaster', taboo: ['fast', 'theme park', 'scream', 'tracks'] },
+      { target: 'Firefighter', taboo: ['fire', 'hose', 'truck', 'rescue'] },
+      { target: 'Dentist', taboo: ['teeth', 'chair', 'drill', 'checkup'] },
+      { target: 'Zoo', taboo: ['animals', 'cages', 'lions', 'visit'] },
+      { target: 'Kite', taboo: ['wind', 'string', 'fly', 'sky'] },
+      { target: 'Sandcastle', taboo: ['beach', 'bucket', 'shovel', 'tide'] },
+      { target: 'Lemonade stand', taboo: ['summer', 'cups', 'money', 'sidewalk'] },
+      { target: 'Hide and seek', taboo: ['count', 'find', 'hiding', 'game'] },
+      { target: 'Sleepover', taboo: ['friends', 'sleeping bag', 'night', 'movies'] },
+      { target: 'Trick or treat', taboo: ['Halloween', 'candy', 'costume', 'door'] },
+    ],
+  },
+  {
+    name: 'Movie Night Sprint',
+    engine: 'TIMER_PROMPT',
+    pack: 2,
+    description: 'A cinema-themed round of rapid-fire name-three prompts. Lights, camera, panic!',
+    settings: {
+      seconds: 12,
+      pointsPerPass: 1,
+      penaltyForFail: true,
+      instructions:
+        'Start the timer, then name three things before time runs out. Pass scores a point and moves to the next player; a fail costs a point.',
+    },
+    cards: [
+      { prompt: 'Name three movie snacks' },
+      { prompt: 'Name three animated movies' },
+      { prompt: 'Name three superheroes' },
+      { prompt: 'Name three movie villains' },
+      { prompt: 'Name three things you see at a cinema' },
+      { prompt: 'Name three movie genres' },
+      { prompt: 'Name three Pixar movies' },
+      { prompt: 'Name three actors from action movies' },
+      { prompt: 'Name three movies with a love story' },
+      { prompt: 'Name three jobs on a film crew' },
+      { prompt: 'Name three scary movie monsters' },
+      { prompt: 'Name three movies set in space' },
+    ],
+  },
+  {
+    name: 'Movie & Music Quiz',
+    engine: 'QUIZ',
+    pack: 2,
+    description: 'Twelve pop-culture questions about films, songs, and the people who make them.',
+    settings: {
+      seconds: 20,
+      pointsCorrect: 1,
+      instructions: 'Pick the correct option before the timer runs out. Reveal the answer to see who got it right.',
+    },
+    cards: [
+      {
+        question: 'Who directed the movie "Jaws"?',
+        options: ['Steven Spielberg', 'George Lucas', 'Martin Scorsese', 'James Cameron'],
+        correctIndex: 0,
+      },
+      {
+        question: 'Which band sang "Hey Jude"?',
+        options: ['The Beatles', 'The Rolling Stones', 'Queen', 'ABBA'],
+        correctIndex: 0,
+      },
+      {
+        question: 'Who is the snow queen in Disney\'s "Frozen"?',
+        options: ['Anna', 'Elsa', 'Ariel', 'Belle'],
+        correctIndex: 1,
+      },
+      {
+        question: 'Which movie features the song "My Heart Will Go On"?',
+        options: ['Titanic', 'The Lion King', 'Grease', 'Frozen'],
+        correctIndex: 0,
+      },
+      {
+        question: 'How many strings does a standard guitar have?',
+        options: ['Four', 'Five', 'Six', 'Seven'],
+        correctIndex: 2,
+      },
+      {
+        question: 'Which animated film features a lion cub named Simba?',
+        options: ['Madagascar', 'The Lion King', 'Finding Nemo', 'Shrek'],
+        correctIndex: 1,
+      },
+      {
+        question: 'Who composed the "Star Wars" theme?',
+        options: ['John Williams', 'Hans Zimmer', 'Ludwig van Beethoven', 'Wolfgang Amadeus Mozart'],
+        correctIndex: 0,
+      },
+      {
+        question: "Which singer is known as the 'Queen of Pop'?",
+        options: ['Madonna', 'Adele', 'Beyoncé', 'Taylor Swift'],
+        correctIndex: 0,
+      },
+      {
+        question: 'Which instrument has black and white keys?',
+        options: ['Guitar', 'Piano', 'Flute', 'Trumpet'],
+        correctIndex: 1,
+      },
+      {
+        question: 'What kind of animal is Pikachu?',
+        options: ['Cat', 'Mouse', 'Rabbit', 'Fox'],
+        correctIndex: 1,
+      },
+      {
+        question: 'Which film series features a wizarding school called Hogwarts?',
+        options: ['Harry Potter', 'The Lord of the Rings', 'Star Wars', 'Narnia'],
+        correctIndex: 0,
+      },
+      {
+        question: 'Which music award is shaped like a gramophone?',
+        options: ['Grammy', 'Oscar', 'Tony', 'Emmy'],
+        correctIndex: 0,
+      },
+    ],
+  },
+  {
+    name: 'This or That',
+    engine: 'POLL',
+    pack: 2,
+    description: 'Ten quick either-or questions to reveal everyone\'s preferences. No wrong answers, just strong opinions.',
+    settings: {
+      showLiveResults: true,
+      pointsPerVote: 0,
+      instructions: 'Everyone votes once. The host reveals the results, closes the poll, and moves to the next question.',
+    },
+    cards: [
+      { question: 'Cats or dogs?', options: ['Cats', 'Dogs'] },
+      { question: 'Beach or mountains?', options: ['Beach', 'Mountains'] },
+      { question: 'Sweet or salty?', options: ['Sweet', 'Salty'] },
+      { question: 'Early bird or night owl?', options: ['Early bird', 'Night owl'] },
+      { question: 'Text or call?', options: ['Text', 'Call'] },
+      { question: 'Coffee or tea?', options: ['Coffee', 'Tea'] },
+      { question: 'Movies at home or at the cinema?', options: ['At home', 'At the cinema'] },
+      { question: 'Pancakes or waffles?', options: ['Pancakes', 'Waffles'] },
+      { question: 'Summer or winter?', options: ['Summer', 'Winter'] },
+      { question: 'Books or podcasts?', options: ['Books', 'Podcasts'] },
+    ],
+  },
+  {
+    name: 'Icebreaker Questions',
+    engine: 'REVEAL',
+    pack: 2,
+    description: 'Twelve friendly discussion cards to get a new group talking and laughing.',
+    settings: {
+      seconds: 0,
+      scoringMode: 'manual',
+      instructions: 'Reveal a card when the group is ready. Go around the room, then hide it or advance to the next card. Award points for great answers if you like.',
+    },
+    cards: [
+      {
+        title: 'Time machine',
+        text: 'If you could visit any year for one day, where would you go and why?',
+        notes: 'Go around the room. Award a point for the most creative answer.',
+      },
+      {
+        title: 'Hidden talent',
+        text: "What is a skill you have that most people here don't know about?",
+        notes: "Ask for a quick demo if they're up for it.",
+      },
+      {
+        title: 'Desert island',
+        text: 'You can bring three things to a desert island. What are they?',
+        notes: 'Award a point for the most practical list.',
+      },
+      {
+        title: 'Theme song',
+        text: 'What song would play every time you walked into a room?',
+        notes: 'Let them hum a few bars.',
+      },
+      {
+        title: 'Unpopular opinion',
+        text: 'What is a harmless opinion you hold that most people disagree with?',
+        notes: 'Keep it light and friendly.',
+      },
+      {
+        title: 'Best meal',
+        text: "What is the best meal you've ever had, and where was it?",
+        notes: 'Award a point for the most mouth-watering description.',
+      },
+      {
+        title: 'Swap lives',
+        text: 'If you could swap lives with anyone for a day, who would it be?',
+        notes: 'Ask what they would do first.',
+      },
+      {
+        title: 'Useless superpower',
+        text: 'What is the most useless superpower you can imagine?',
+        notes: 'Award a point for the funniest idea.',
+      },
+      {
+        title: 'First job',
+        text: 'What was your first job, or your first paid chore?',
+        notes: 'Share your own answer first to get things going.',
+      },
+      {
+        title: 'Emoji life',
+        text: 'Which three emojis describe your week so far?',
+        notes: 'Have others guess what each emoji means.',
+      },
+      {
+        title: 'Movie remake',
+        text: 'Which movie would you love to remake with your friends as the cast?',
+        notes: 'Cast the room in the main roles.',
+      },
+      {
+        title: 'Small win',
+        text: 'What is one small win you had this week?',
+        notes: "End on a high note and celebrate everyone's wins.",
+      },
+    ],
+  },
 ];
 
-export function createStarterLibrary(idFactory = () => makeId('game')) {
-  return STARTERS.map((starter, index) => {
-    const raw = {
-      schemaVersion: SCHEMA_VERSION,
-      id: idFactory(index),
-      name: starter.name,
-      engine: starter.engine,
-      description: starter.description,
-      settings: starter.settings,
-      cards: starter.cards,
-    };
-    const result = validateGame(raw);
-    if (!result.ok) {
-      throw new Error(`Starter game "${starter.name}" is invalid: ${result.errors.join(' ')}`);
-    }
-    return result.game;
+function buildStarter(starter, id) {
+  const raw = {
+    schemaVersion: SCHEMA_VERSION,
+    id,
+    name: starter.name,
+    engine: starter.engine,
+    description: starter.description,
+    settings: starter.settings,
+    cards: starter.cards,
+  };
+  const result = validateGame(raw);
+  if (!result.ok) {
+    throw new Error(`Starter game "${starter.name}" is invalid: ${result.errors.join(' ')}`);
+  }
+  return result.game;
+}
+
+function starterPool(fromPack, untilPack) {
+  return STARTERS.filter((starter) => {
+    const pack = starter.pack ?? 1;
+    return pack >= fromPack && pack <= untilPack;
   });
+}
+
+function starterIdentity(engine, name) {
+  return `${engine}::${String(name || '').trim().toLowerCase()}`;
+}
+
+export function createStarterLibrary(idFactory = () => makeId('game')) {
+  return starterPool(1, STARTER_PACK_VERSION).map((starter, index) => buildStarter(starter, idFactory(index)));
+}
+
+/**
+ * Starter games from a pack range that are not already in the library
+ * (matched by engine + name) and get fresh IDs.
+ */
+export function missingStarterGames(
+  existingGames,
+  { fromPack = 1, untilPack = STARTER_PACK_VERSION, idFactory = () => makeId('game') } = {},
+) {
+  const have = new Set(
+    (Array.isArray(existingGames) ? existingGames : [])
+      .filter((game) => game && typeof game === 'object')
+      .map((game) => starterIdentity(game.engine, game.name)),
+  );
+  return starterPool(fromPack, untilPack)
+    .filter((starter) => !have.has(starterIdentity(starter.engine, starter.name)))
+    .map((starter, index) => buildStarter(starter, idFactory(index)));
 }
 
 // ---------------------------------------------------------------------------

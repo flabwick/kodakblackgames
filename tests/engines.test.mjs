@@ -6,6 +6,7 @@ import {
   ENGINE_IDS,
   SCHEMA_VERSION,
   STARTERS,
+  STARTER_PACK_VERSION,
   advanceTimers,
   buildImportTemplate,
   createBackup,
@@ -18,6 +19,7 @@ import {
   ingestGuestAction,
   makeDrawPool,
   mergeImportedGames,
+  missingStarterGames,
   parseBackupImport,
   parseGameImport,
   publicView,
@@ -41,7 +43,7 @@ import {
   roomCodeFromHashValue,
 } from '../src/online.js';
 
-import { RECOVERY_KEY, STORAGE_KEY, loadLibrary, saveLibrary } from '../src/storage.js';
+import { RECOVERY_KEY, STARTER_VERSION_KEY, STORAGE_KEY, loadLibrary, saveLibrary } from '../src/storage.js';
 
 // Deterministic RNG for repeatable shuffles.
 function seededRng(seed = 42) {
@@ -98,6 +100,82 @@ test('built-in starters cover every engine and are immediately playable', () => 
     assert.ok(game.cards.length >= 8, `${game.name} should have plenty of starter cards`);
     assert.equal(game.schemaVersion, 1);
   }
+});
+
+test('starter pack 2 ships themed Taboo decks plus one new deck for every other engine', () => {
+  assert.equal(STARTER_PACK_VERSION, 2);
+  assert.equal(STARTERS.length, 14);
+  const packOne = STARTERS.filter((starter) => (starter.pack ?? 1) === 1);
+  const packTwo = STARTERS.filter((starter) => starter.pack === 2);
+  assert.equal(packOne.length, 6);
+  assert.equal(packTwo.length, 8);
+
+  const library = createStarterLibrary((index) => `starter-${index}`);
+  const byName = new Map(library.map((game) => [game.name, game]));
+  const expectedTaboo = ['Office Taboo', 'Food & Drink Taboo', 'Movie & TV Taboo', 'Family Taboo'];
+  for (const name of expectedTaboo) {
+    const game = byName.get(name);
+    assert.ok(game, `missing deck ${name}`);
+    assert.equal(game.engine, 'TABOO');
+    assert.ok(game.cards.length >= 20, `${name} should have at least 20 cards`);
+    for (const card of game.cards) {
+      assert.ok(card.target.length > 0);
+      assert.ok(card.taboo.length >= 3, `${name}: ${card.target} should have several forbidden words`);
+    }
+  }
+  assert.equal(library.filter((game) => game.engine === 'TABOO').length, 5);
+
+  const counts = {};
+  for (const game of library) counts[game.engine] = (counts[game.engine] || 0) + 1;
+  for (const id of ENGINE_IDS) assert.ok(counts[id] >= 2, `${id} should have at least two starter decks`);
+  assert.equal(byName.get('Movie Night Sprint').engine, 'TIMER_PROMPT');
+  assert.equal(byName.get('Movie & Music Quiz').engine, 'QUIZ');
+  assert.equal(byName.get('This or That').engine, 'POLL');
+  assert.equal(byName.get('Icebreaker Questions').engine, 'REVEAL');
+});
+
+test('missingStarterGames adds only absent starters and never duplicates by engine + name', () => {
+  const oldStarters = STARTERS.filter((starter) => (starter.pack ?? 1) === 1).map((starter, index) => ({
+    schemaVersion: SCHEMA_VERSION,
+    id: `old-${index}`,
+    name: starter.name,
+    engine: starter.engine,
+    description: starter.description,
+    settings: starter.settings,
+    cards: starter.cards,
+  }));
+  const oldLibrary = oldStarters.map((game) => validateGame(game).game);
+  const additions = missingStarterGames(oldLibrary, {
+    fromPack: 2,
+    idFactory: (index) => `new-${index}`,
+  });
+  assert.equal(additions.length, 8);
+  assert.deepEqual(additions.map((game) => game.id), additions.map((_, index) => `new-${index}`));
+  for (const game of additions) {
+    assert.equal(validateGame(game).ok, true);
+    assert.ok(!oldLibrary.some((old) => old.name === game.name && old.engine === game.engine));
+  }
+
+  // Running again against the combined library returns nothing.
+  assert.deepEqual(missingStarterGames([...oldLibrary, ...additions], { fromPack: 2 }), []);
+
+  // A user-created deck with the same engine + name blocks that starter from being re-added.
+  const custom = validateGame({
+    schemaVersion: 1,
+    name: 'office taboo',
+    engine: 'TABOO',
+    description: 'my own version',
+    settings: { ...getDefaultSettings('TABOO') },
+    cards: [{ target: 'Desk', taboo: ['chair', 'work'] }],
+  }).game;
+  const rest = missingStarterGames([...oldLibrary, custom], { fromPack: 2 });
+  assert.equal(rest.length, 7);
+  assert.ok(!rest.some((game) => game.name === 'Office Taboo'));
+
+  // Pack 1 missing helpers still work for "Add missing starters".
+  assert.equal(missingStarterGames(oldLibrary).length, 8);
+  assert.equal(missingStarterGames([...oldLibrary, ...additions]).length, 0);
+  assert.equal(missingStarterGames([]).length, 14);
 });
 
 test('import templates are valid games with example cards for every engine', () => {
@@ -1096,6 +1174,82 @@ test('storage preserves unreadable data in a recovery key instead of silently lo
   const loadedWrong = loadLibrary(wrongShape);
   assert.match(loadedWrong.error, /unexpected format/i);
   assert.equal(wrongShape.getItem(RECOVERY_KEY), JSON.stringify({ version: 1, games: 'nope' }));
+});
+
+test('storage seeds all 14 starters on first run and records the starter pack version', () => {
+  const storage = memoryStorage();
+  const first = loadLibrary(storage, '2026-01-01T00:00:00.000Z');
+  assert.equal(first.seeded, true);
+  assert.equal(first.addedStarters, 0);
+  assert.equal(first.games.length, 14);
+  assert.equal(storage.getItem(STARTER_VERSION_KEY), String(STARTER_PACK_VERSION));
+  assert.equal(JSON.parse(storage.getItem(STORAGE_KEY)).games.length, 14);
+});
+
+test('storage upgrades an existing v1 library with the new starter decks once, without duplicates', () => {
+  const storage = memoryStorage();
+  const oldGames = STARTERS.filter((starter) => (starter.pack ?? 1) === 1).map((starter, index) => {
+    const built = validateGame({
+      schemaVersion: SCHEMA_VERSION,
+      id: `v1-${index}`,
+      name: starter.name,
+      engine: starter.engine,
+      description: starter.description,
+      settings: starter.settings,
+      cards: starter.cards,
+    });
+    assert.equal(built.ok, true);
+    return built.game;
+  });
+  // Simulate localStorage written by version 1.0.0: library present, no starter version key.
+  storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, updatedAt: '2026-01-01T00:00:00.000Z', games: oldGames }));
+  assert.equal(storage.getItem(STARTER_VERSION_KEY), null);
+
+  const upgraded = loadLibrary(storage, '2026-02-01T00:00:00.000Z');
+  assert.equal(upgraded.seeded, false);
+  assert.equal(upgraded.addedStarters, 8);
+  assert.equal(upgraded.games.length, 14);
+  assert.equal(upgraded.error, null);
+  assert.equal(storage.getItem(STARTER_VERSION_KEY), String(STARTER_PACK_VERSION));
+  const names = upgraded.games.map((game) => game.name);
+  for (const expected of ['Office Taboo', 'Food & Drink Taboo', 'Movie & TV Taboo', 'Family Taboo', 'Movie Night Sprint', 'Movie & Music Quiz', 'This or That', 'Icebreaker Questions']) {
+    assert.ok(names.includes(expected), `missing migrated ${expected}`);
+  }
+  // Existing games keep their IDs and content; everything has a unique ID.
+  assert.deepEqual(upgraded.games.slice(0, 6).map((game) => game.id), oldGames.map((game) => game.id));
+  assert.equal(new Set(upgraded.games.map((game) => game.id)).size, 14);
+  assert.equal(JSON.parse(storage.getItem(STORAGE_KEY)).games.length, 14);
+
+  // Reloading again adds nothing.
+  const second = loadLibrary(storage);
+  assert.equal(second.addedStarters, 0);
+  assert.equal(second.games.length, 14);
+
+  // Another v1 library where the user already made their own "Office Taboo" gets only the other 7.
+  const storage2 = memoryStorage();
+  const customOffice = validateGame({
+    schemaVersion: 1,
+    name: 'Office Taboo',
+    engine: 'TABOO',
+    description: 'custom',
+    settings: { ...getDefaultSettings('TABOO') },
+    cards: [{ target: 'Desk', taboo: ['chair', 'work'] }],
+  }).game;
+  storage2.setItem(STORAGE_KEY, JSON.stringify({ version: 1, games: [...oldGames, customOffice] }));
+  const upgraded2 = loadLibrary(storage2);
+  assert.equal(upgraded2.addedStarters, 7);
+  assert.equal(upgraded2.games.filter((game) => game.name === 'Office Taboo').length, 1);
+  assert.equal(upgraded2.games.length, 14);
+});
+
+test('storage does not auto-add starters to an explicitly empty library, but records the current pack version', () => {
+  const storage = memoryStorage();
+  storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, games: [] }));
+  const loaded = loadLibrary(storage);
+  assert.equal(loaded.seeded, false);
+  assert.equal(loaded.addedStarters, 0);
+  assert.deepEqual(loaded.games, []);
+  assert.equal(storage.getItem(STARTER_VERSION_KEY), String(STARTER_PACK_VERSION));
 });
 
 test('storage reports save failures instead of throwing', () => {

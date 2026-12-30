@@ -1,16 +1,37 @@
 // localStorage adapter for the DeckNight game library. Pure validation and
 // backup formats live in engines.js.
 
-import { SCHEMA_VERSION, createStarterLibrary } from './engines.js';
+import { SCHEMA_VERSION, STARTER_PACK_VERSION, createStarterLibrary, missingStarterGames } from './engines.js';
 
 export const STORAGE_KEY = 'decknight.library.v1';
 export const RECOVERY_KEY = 'decknight.library.v1.recovery';
+export const STARTER_VERSION_KEY = 'decknight.starters.version';
 
 function defaultStorage() {
   try {
     return typeof globalThis !== 'undefined' && globalThis.localStorage ? globalThis.localStorage : null;
   } catch {
     return null;
+  }
+}
+
+function readStarterVersion(storage) {
+  try {
+    const raw = storage.getItem(STARTER_VERSION_KEY);
+    if (raw === null || raw === undefined || raw === '') return 1; // Libraries created before pack versioning are pack 1.
+    const value = Number(raw);
+    return Number.isFinite(value) && value >= 1 ? Math.floor(value) : 1;
+  } catch {
+    return 1;
+  }
+}
+
+function writeStarterVersion(storage, version = STARTER_PACK_VERSION) {
+  try {
+    storage.setItem(STARTER_VERSION_KEY, String(version));
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -22,7 +43,8 @@ function recoverCorrupt(storage, raw, message) {
   }
   const games = createStarterLibrary();
   saveLibrary(games, storage);
-  return { games, seeded: true, error: message };
+  writeStarterVersion(storage);
+  return { games, seeded: true, addedStarters: 0, error: message };
 }
 
 export function loadLibrary(storage = defaultStorage(), nowIso = new Date().toISOString()) {
@@ -30,6 +52,7 @@ export function loadLibrary(storage = defaultStorage(), nowIso = new Date().toIS
     return {
       games: createStarterLibrary(),
       seeded: true,
+      addedStarters: 0,
       error: 'Local storage is unavailable in this browser. Saved games will not persist.',
     };
   }
@@ -41,6 +64,7 @@ export function loadLibrary(storage = defaultStorage(), nowIso = new Date().toIS
     return {
       games: createStarterLibrary(),
       seeded: true,
+      addedStarters: 0,
       error: `Could not read saved games (${error && error.message ? error.message : 'storage blocked'}). Starter games loaded instead.`,
     };
   }
@@ -48,7 +72,8 @@ export function loadLibrary(storage = defaultStorage(), nowIso = new Date().toIS
   if (raw === null || raw === undefined || raw === '') {
     const games = createStarterLibrary();
     const saved = saveLibrary(games, storage, nowIso);
-    return { games, seeded: true, error: saved.ok ? null : saved.error };
+    writeStarterVersion(storage);
+    return { games, seeded: true, addedStarters: 0, error: saved.ok ? null : saved.error };
   }
 
   let parsed;
@@ -76,12 +101,34 @@ export function loadLibrary(storage = defaultStorage(), nowIso = new Date().toIS
     );
   }
 
-  const games = rawGames.filter((game) => game && typeof game === 'object' && !Array.isArray(game));
+  let games = rawGames.filter((game) => game && typeof game === 'object' && !Array.isArray(game));
   const skipped = rawGames.length - games.length;
+  let error = skipped > 0 ? `Skipped ${skipped} unreadable ${skipped === 1 ? 'entry' : 'entries'} in the saved library.` : null;
+
+  // Existing libraries from an older starter pack get only the newly shipped
+  // starter decks added once (matched by engine + name, so nothing is duplicated).
+  const storedVersion = readStarterVersion(storage);
+  let addedStarters = 0;
+  if (storedVersion < STARTER_PACK_VERSION && games.length > 0) {
+    const additions = missingStarterGames(games, {
+      fromPack: storedVersion + 1,
+      untilPack: STARTER_PACK_VERSION,
+      idFactory: (index) => `starter-p${STARTER_PACK_VERSION}-${Date.now().toString(36)}-${index}-${Math.random().toString(36).slice(2, 8)}`,
+    });
+    if (additions.length > 0) {
+      games = [...games, ...additions];
+      addedStarters = additions.length;
+      const saved = saveLibrary(games, storage, nowIso);
+      if (!saved.ok) error = [error, saved.error].filter(Boolean).join(' ');
+    }
+  }
+  if (storedVersion !== STARTER_PACK_VERSION) writeStarterVersion(storage, STARTER_PACK_VERSION);
+
   return {
     games,
     seeded: false,
-    error: skipped > 0 ? `Skipped ${skipped} unreadable ${skipped === 1 ? 'entry' : 'entries'} in the saved library.` : null,
+    addedStarters,
+    error,
   };
 }
 
