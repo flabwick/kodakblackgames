@@ -1,0 +1,11 @@
+{
+  "name": "decknight",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DeckNight — a mobile-friendly browser party platform with five reusable game engines and optional Playroom online rooms.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check src/config.js && node --check src/engines.js && node --check src/storage.js && node --check src/online.js && node --check src/app.js && node --check tests/engines.test.mjs"
+  }
+}
